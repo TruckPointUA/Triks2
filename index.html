@@ -194,15 +194,70 @@ function moveJoy(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-66,y=e.
 document.getElementById('jump').addEventListener('pointerdown',jump);
 const msg=document.getElementById('message');let msgTimer=0;
 const clock=new THREE.Clock();
-// ===== КАМЕРА 360° =====
+// ===== НАДІЙНЕ ОБЕРТАННЯ КАМЕРИ 360° =====
+
 let cameraAngle = 0;
 let cameraPitch = 0.25;
 const cameraDistance = 10;
 
 let cameraDragging = false;
-let cameraPointerId = null;
 let lastCameraX = 0;
 let lastCameraY = 0;
+let activeCameraPointer = null;
+
+canvas.style.touchAction = 'none';
+canvas.style.cursor = 'grab';
+
+canvas.addEventListener('pointerdown', e => {
+
+    // На комп'ютері — тільки ліва кнопка
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    cameraDragging = true;
+    activeCameraPointer = e.pointerId;
+
+    lastCameraX = e.clientX;
+    lastCameraY = e.clientY;
+
+    canvas.style.cursor = 'grabbing';
+
+    e.preventDefault();
+});
+
+window.addEventListener('pointermove', e => {
+
+    if (!cameraDragging) return;
+    if (e.pointerId !== activeCameraPointer) return;
+
+    const dx = e.clientX - lastCameraX;
+    const dy = e.clientY - lastCameraY;
+
+    cameraAngle -= dx * 0.009;
+
+    cameraPitch = THREE.MathUtils.clamp(
+        cameraPitch + dy * 0.006,
+        -0.2,
+        1.1
+    );
+
+    lastCameraX = e.clientX;
+    lastCameraY = e.clientY;
+
+    e.preventDefault();
+
+}, { passive: false });
+
+function stopCameraRotation(e) {
+    if (e.pointerId !== activeCameraPointer) return;
+
+    cameraDragging = false;
+    activeCameraPointer = null;
+    canvas.style.cursor = 'grab';
+}
+
+window.addEventListener('pointerup', stopCameraRotation);
+window.addEventListener('pointercancel', stopCameraRotation);
+
 
 canvas.style.cursor = 'grab';
 
