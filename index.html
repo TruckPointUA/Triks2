@@ -50,6 +50,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
+
+  
 (()=>{
 
 const canvas=document.getElementById('game');
@@ -192,6 +194,60 @@ function moveJoy(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-66,y=e.
 document.getElementById('jump').addEventListener('pointerdown',jump);
 const msg=document.getElementById('message');let msgTimer=0;
 const clock=new THREE.Clock();
+// ===== КАМЕРА 360° =====
+let cameraAngle = 0;
+let cameraPitch = 0.25;
+const cameraDistance = 10;
+
+let cameraDragging = false;
+let cameraPointerId = null;
+let lastCameraX = 0;
+let lastCameraY = 0;
+
+canvas.style.cursor = 'grab';
+
+canvas.addEventListener('pointerdown', e => {
+    cameraDragging = true;
+    cameraPointerId = e.pointerId;
+
+    lastCameraX = e.clientX;
+    lastCameraY = e.clientY;
+
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = 'grabbing';
+});
+
+canvas.addEventListener('pointermove', e => {
+    if (!cameraDragging || e.pointerId !== cameraPointerId) return;
+
+    const dx = e.clientX - lastCameraX;
+    const dy = e.clientY - lastCameraY;
+
+    // Без обмеження кута — повні 360° і більше
+    cameraAngle -= dx * 0.008;
+
+    // Вертикальний кут огляду
+    cameraPitch = THREE.MathUtils.clamp(
+        cameraPitch + dy * 0.005,
+        -0.2,
+        1.1
+    );
+
+    lastCameraX = e.clientX;
+    lastCameraY = e.clientY;
+});
+
+function stopCameraDrag(e) {
+    if (e.pointerId !== cameraPointerId) return;
+
+    cameraDragging = false;
+    cameraPointerId = null;
+    canvas.style.cursor = 'grab';
+}
+
+canvas.addEventListener('pointerup', stopCameraDrag);
+canvas.addEventListener('pointercancel', stopCameraDrag);
+
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
 let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
 let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
@@ -218,7 +274,31 @@ for(const id in remotePlayers){
 
 for(let i=coinMeshes.length-1;i>=0;i--){let c=coinMeshes[i];c.rotation.z+=dt*2;c.position.y=1.15+Math.sin(performance.now()*.002+i)*.15;if(c.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z))<1.35){scene.remove(c);coinMeshes.splice(i,1);coins++;document.getElementById('count').textContent=coins;msg.style.display='block';msgTimer=1.2;}}
 if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)msg.style.display='none';}
-let target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);let desired=new THREE.Vector3(player.position.x,player.position.y+6,player.position.z+10);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+// ===== КАМЕРА ВІД ТРЕТЬОЇ ОСОБИ З ОБЕРТАННЯМ 360° =====
+
+const target = new THREE.Vector3(
+    player.position.x,
+    player.position.y + 2,
+    player.position.z
+);
+
+const horizontalDistance =
+    Math.cos(cameraPitch) * cameraDistance;
+
+const desired = new THREE.Vector3(
+    player.position.x + Math.sin(cameraAngle) * horizontalDistance,
+
+    player.position.y + 2 + Math.sin(cameraPitch) * cameraDistance,
+
+    player.position.z + Math.cos(cameraAngle) * horizontalDistance
+);
+
+camera.position.lerp(
+    desired,
+    1 - Math.pow(0.001, dt)
+);
+
+camera.lookAt(target);
 renderer.render(scene,camera);}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
