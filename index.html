@@ -45,7 +45,7 @@
 </div>
 <button id="chatOpen" class="panel">💬 Чат</button>
 <div id="mobile"><div class="pad" id="pad"><div id="stickBase"></div><div id="stick"></div></div><button id="jump">СТРИБОК</button></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -302,6 +302,12 @@ function stopCameraDrag(e) {
 
 canvas.addEventListener('pointerup', stopCameraDrag);
 canvas.addEventListener('pointercancel', stopCameraDrag);
+let lastPlayerX = player.position.x;
+let lastPlayerZ = player.position.z;
+
+let movementCameraAngle = cameraAngle;
+let hasMovementDirection = false;
+
 
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
 let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
@@ -329,6 +335,23 @@ for(const id in remotePlayers){
 
 for(let i=coinMeshes.length-1;i>=0;i--){let c=coinMeshes[i];c.rotation.z+=dt*2;c.position.y=1.15+Math.sin(performance.now()*.002+i)*.15;if(c.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z))<1.35){scene.remove(c);coinMeshes.splice(i,1);coins++;document.getElementById('count').textContent=coins;msg.style.display='block';msgTimer=1.2;}}
 if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)msg.style.display='none';}
+
+// ===== КАМЕРА ЗА НАПРЯМКОМ РУХУ =====
+
+const moveX = player.position.x - lastPlayerX;
+const moveZ = player.position.z - lastPlayerZ;
+
+lastPlayerX = player.position.x;
+lastPlayerZ = player.position.z;
+
+if (Math.abs(moveX) + Math.abs(moveZ) > 0.001) {
+    movementCameraAngle = Math.atan2(moveX, moveZ);
+    hasMovementDirection = true;
+}
+
+if (hasMovementDirection) {
+    cameraAngle = movementCameraAngle;
+}
 // ===== КАМЕРА ВІД ТРЕТЬОЇ ОСОБИ З ОБЕРТАННЯМ 360° =====
 
 const target = new THREE.Vector3(
@@ -341,11 +364,9 @@ const horizontalDistance =
     Math.cos(cameraPitch) * cameraDistance;
 
 const desired = new THREE.Vector3(
-    player.position.x + Math.sin(cameraAngle) * horizontalDistance,
-
+    player.position.x - Math.sin(cameraAngle) * horizontalDistance,
     player.position.y + 2 + Math.sin(cameraPitch) * cameraDistance,
-
-    player.position.z + Math.cos(cameraAngle) * horizontalDistance
+    player.position.z - Math.cos(cameraAngle) * horizontalDistance
 );
 
 camera.position.lerp(
