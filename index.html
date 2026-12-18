@@ -137,6 +137,17 @@
   #socialOpen{width:30px;height:30px;min-width:30px;min-height:30px;padding:0!important;display:grid;place-items:center;font-size:0!important;border-radius:8px;}
   #socialOpen:after{content:'👥';font-size:15px;line-height:1}
 }
+@media(max-width:650px){
+  #socialPanel{padding:54px 8px 100px!important;justify-content:flex-end!important;align-items:flex-start!important}
+  #socialCard{width:min(280px,calc(100vw - 20px))!important;max-height:55vh!important;padding:10px!important;border-radius:12px!important}
+  #socialCard h2{font-size:16px!important}
+  #socialCard h3{font-size:13px!important;margin:10px 0 5px!important}
+  #socialCard p{font-size:10px!important;margin:7px 0!important;overflow-wrap:anywhere}
+  #socialCard input{box-sizing:border-box;font-size:12px!important;padding:7px!important}
+  #socialCard button{font-size:11px;padding:6px 8px}
+  #dmMessages{height:90px!important;min-height:70px}
+  #dmForm{margin-top:5px!important}
+}
 </style>
 </head>
 <body>
@@ -162,8 +173,8 @@
 </div>
 <button id="chatOpen" class="panel">💬 Чат</button>
 <button id="socialOpen" class="panel" style="position:fixed;right:14px;bottom:58px;z-index:10;color:white;border:1px solid #ffffff55;font-weight:bold;cursor:pointer">👥 Друзі</button>
-<div id="socialPanel" style="display:none;position:fixed;z-index:40;inset:0;background:#07111ddd;align-items:center;justify-content:center;padding:12px;color:white;text-shadow:none">
- <div style="width:min(520px,100%);max-height:90vh;overflow:auto;background:#172a3d;border:1px solid #ffffff44;border-radius:16px;padding:16px">
+<div id="socialPanel" style="display:none;position:fixed;z-index:40;inset:0;background:#07111d99;align-items:flex-start;justify-content:flex-end;padding:58px 10px 104px;color:white;text-shadow:none">
+ <div id="socialCard" style="box-sizing:border-box;width:min(300px,calc(100vw - 24px));max-height:min(58vh,520px);overflow:auto;background:#172a3d;border:1px solid #ffffff44;border-radius:14px;padding:11px;box-shadow:0 8px 28px #0009">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👥 Друзі та повідомлення</h2><button id="socialClose">✕</button></div>
   <p style="font-size:12px;color:#c8d7e5">Твій ID: <b id="myUid">Очікування…</b> — поділися ним із другом.</p>
   <div style="display:flex;gap:6px"><input id="friendUid" placeholder="UID друга" style="min-width:0;flex:1;padding:10px;border-radius:8px;border:0"><button id="addFriend">Додати</button></div>
@@ -347,6 +358,7 @@ let activeDmUid=null,dmListener=null;
 const socialPanel=document.getElementById('socialPanel');
 document.getElementById('socialOpen').onclick=()=>socialPanel.style.display='flex';
 document.getElementById('socialClose').onclick=()=>socialPanel.style.display='none';
+socialPanel.addEventListener('click',e=>{if(e.target===socialPanel)socialPanel.style.display='none';});
 function safeText(el,value){el.textContent=String(value||'');}
 function socialDb(){return firebase.database();}
 function renderSocialList(container,items,kind){container.textContent='';const entries=Object.entries(items||{});if(!entries.length){container.textContent='Поки що порожньо.';return;}entries.forEach(([uid,data])=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;justify-content:space-between;padding:7px;border-bottom:1px solid #ffffff22';const label=document.createElement('span');label.textContent=(data.name||'Гравець')+' · '+uid.slice(0,9);row.append(label);if(kind==='request'){const b=document.createElement('button');b.textContent='Прийняти';b.onclick=()=>{const updates={};updates['friends/'+onlineUid+'/'+uid]={uid,name:data.name||'Гравець',createdAt:Date.now()};updates['friends/'+uid+'/'+onlineUid]={uid:onlineUid,name:playerName,createdAt:Date.now()};updates['friendRequests/'+onlineUid+'/'+uid]=null;socialDb().ref().update(updates).catch(e=>showMessage('Не вдалося прийняти запит: '+e.message));};row.append(b);}else{const b=document.createElement('button');b.textContent='Написати';b.onclick=()=>{document.getElementById('dmUid').value=uid;openDm(uid);};row.append(b);}container.append(row);});}
