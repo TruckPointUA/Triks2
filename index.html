@@ -16,7 +16,8 @@
 .statFill{height:100%;width:100%;border-radius:8px;transition:width .08s linear}
 #staminaFill{background:#36d982}#healthFill{background:#ff5757}
 #actionButtons{position:fixed;right:14px;top:72px;display:flex;gap:7px;z-index:5}
-#actionButtons button{border:1px solid #ffffff66;border-radius:10px;background:#142333dd;color:white;padding:8px 10px;font-weight:bold}
+#actionButtons button{border:1px solid #ffffff66;border-radius:10px;background:#142333dd;color:white;padding:8px 10px;font-weight:bold;cursor:pointer}
+#actionButtons #socialOpen{position:static!important;z-index:auto!important;color:white;border:1px solid #ffffff66;font-weight:bold;cursor:pointer}
 #progress{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:4;color:#fff;text-shadow:0 2px 4px #000;text-align:center;font-size:12px;font-weight:bold;pointer-events:none}
 #levelTrack{width:150px;height:8px;background:#142333cc;border:1px solid #ffffff88;border-radius:8px;overflow:hidden;margin-top:4px}
 #xpFill{height:100%;width:0;background:#ffd43b}
@@ -99,15 +100,14 @@
   #levelTrack{width:94px;height:5px;margin:2px auto 0}
   #stats{top:76px;left:6px;width:calc(50vw - 16px);max-width:112px;font-size:9px}
   .statTrack{height:5px;margin:2px 0 4px}
-  #actionButtons{top:76px;right:6px;left:auto;width:auto;display:grid;grid-template-columns:repeat(5,30px);gap:3px}
+  #actionButtons{top:76px;right:6px;left:auto;width:auto;display:grid;grid-template-columns:repeat(6,30px);gap:3px}
   #actionButtons button{width:30px;height:30px;min-width:30px;padding:0;font-size:0;border-radius:7px}
-  #homeButton:after,#timeButton:after,#shopOpenInline:after,#vehicleButton:after,#myHomeButton:after{font-size:15px}
+  #homeButton:after,#timeButton:after,#shopOpenInline:after,#vehicleButton:after,#myHomeButton:after,#socialOpen:after{font-size:15px}
   /* Hide secondary text panels on small screens; their functions remain in the menus. */
   #questPanel,#profileStatus{display:none!important}
-  #shopOpen,#chatOpen,#socialOpen{top:116px;bottom:auto;left:auto;right:auto;padding:6px 7px;font-size:10px;line-height:1;}
+  #shopOpen,#chatOpen{top:116px;bottom:auto;left:auto;right:auto;padding:6px 7px;font-size:10px;line-height:1;}
   #shopOpen{left:6px;}
   #chatOpen{left:83px;right:auto;}
-  #socialOpen{left:142px;right:auto;}
   #attackButton{right:12px;bottom:74px;width:48px;height:48px;font-size:8px;}
   #mobile{bottom:6px;padding:0 7px;align-items:end}
   .pad{width:88px;height:88px}
@@ -123,7 +123,7 @@
   #stats{top:68px;width:100px}
   #actionButtons{top:68px;grid-template-columns:repeat(5,27px)}
   #actionButtons button{width:27px;height:27px;min-width:27px}
-  #shopOpen,#chatOpen,#socialOpen{top:103px}
+  #shopOpen,#chatOpen{top:103px}
   #attackButton{bottom:65px;width:42px;height:42px}
   #mobile{bottom:3px}
   .pad{width:72px;height:72px}
@@ -132,10 +132,10 @@
 }
 
 /* Compact friends shortcut */
-#socialOpen{padding:6px 9px;font-size:11px;line-height:1;min-width:0;min-height:0;border-radius:9px}
+#socialOpen{padding:0;font-size:11px;line-height:1;min-width:0;min-height:0;border-radius:9px}
 @media(max-width:650px){
-  #socialOpen{width:30px;height:30px;min-width:30px;min-height:30px;padding:0!important;display:grid;place-items:center;font-size:0!important;border-radius:8px;}
-  #socialOpen:after{content:'👥';font-size:15px;line-height:1}
+  #actionButtons #socialOpen{width:30px;height:30px;min-width:30px;min-height:30px;padding:0!important;display:grid;place-items:center;font-size:0!important;border-radius:8px;}
+  #actionButtons #socialOpen:after{content:'👥';font-size:15px;line-height:1}
 }
 @media(max-width:650px){
   #socialPanel{padding:54px 8px 100px!important;justify-content:flex-end!important;align-items:flex-start!important}
@@ -154,7 +154,7 @@
 <canvas id="game"></canvas>
 <div id="hud"><div class="panel"><div style="font-size:20px">🧱 Triks2 v9</div><div style="font-size:11px;font-weight:500">Максим Мочурад</div></div><div id="coins" class="panel">🪙 Монети: <span id="count">0</span></div><div id="online" class="panel">🟢 Онлайн: <span id="onlineCount">1</span></div><div id="help" class="panel">Керування:<br>W A S D або стрілки — рух<br>Пробіл — подвійний стрибок<br>Shift — швидкий біг<br>H — повернутися на базу<br>N — день/ніч<br>E — атакувати · F — авто<br>G — мій будинок<br>Збери золоті монети!<br>Онлайн: інші гравці з'являються у світі.</div></div>
 <div id="stats"><div>⚡ Витривалість</div><div class="statTrack"><div id="staminaFill" class="statFill"></div></div><div>❤️ Здоров’я</div><div class="statTrack"><div id="healthFill" class="statFill"></div></div></div>
-<div id="actionButtons"><button id="homeButton">🏠 Додому</button><button id="timeButton">🌙 Ніч</button><button id="shopOpenInline" onclick="document.getElementById('shopOpen').click()">🎨 Образи</button><button id="vehicleButton">🚗 Авто</button><button id="myHomeButton">🏡 Дім</button></div>
+<div id="actionButtons"><button id="homeButton">🏠 Додому</button><button id="timeButton">🌙 Ніч</button><button id="shopOpenInline" onclick="document.getElementById('shopOpen').click()">🎨 Образи</button><button id="vehicleButton">🚗 Авто</button><button id="myHomeButton">🏡 Дім</button><button id="socialOpen" aria-label="Друзі" title="Друзі">👥 Друзі</button></div>
 <div id="questPanel" class="panel"><b>📜 Завдання</b><div id="questList"></div></div>
 <div id="profileStatus">☁️ Профіль: очікування Firebase…</div>
 <button id="attackButton" aria-label="Атакувати">⚔️ АТАКА</button>
@@ -172,7 +172,6 @@
   <form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Напиши повідомлення..." autocomplete="off"><button type="submit">➤</button></form>
 </div>
 <button id="chatOpen" class="panel">💬 Чат</button>
-<button id="socialOpen" class="panel" style="position:fixed;right:14px;bottom:58px;z-index:10;color:white;border:1px solid #ffffff55;font-weight:bold;cursor:pointer">👥 Друзі</button>
 <div id="socialPanel" style="display:none;position:fixed;z-index:40;inset:0;background:#07111d99;align-items:flex-start;justify-content:flex-end;padding:58px 10px 104px;color:white;text-shadow:none">
  <div id="socialCard" style="box-sizing:border-box;width:min(300px,calc(100vw - 24px));max-height:min(58vh,520px);overflow:auto;background:#172a3d;border:1px solid #ffffff44;border-radius:14px;padding:11px;box-shadow:0 8px 28px #0009">
   <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👥 Друзі та повідомлення</h2><button id="socialClose">✕</button></div>
