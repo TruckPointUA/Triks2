@@ -37,7 +37,7 @@
 @media(max-width:650px){#questPanel{top:220px;right:8px;width:160px;font-size:10px}#attackButton{right:18px;bottom:250px;width:64px;height:64px}#profileStatus{top:205px;left:8px}}
 @media(max-width:650px){#progress{top:62px}#shopOpen{bottom:160px}#actionButtons{top:112px;right:8px;flex-direction:column}#stats{top:112px;left:8px;width:145px}#skinGrid{grid-template-columns:1fr 1fr}}
 #sprint{pointer-events:auto;border:0;border-radius:50%;width:68px;height:68px;background:#55d6a0;color:#10251c;font-weight:900;font-size:12px;box-shadow:0 4px 0 #24865d;touch-action:none}
-#message{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#142333dd;color:white;padding:9px 15px;border-radius:20px;font-weight:bold;display:none;pointer-events:none}
+#message{display:none!important}
 #mobile{position:fixed;inset:auto 0 18px 0;display:none;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
 .pad{width:132px;height:132px;position:relative;pointer-events:auto}
 #stickBase{position:absolute;inset:10px;border-radius:50%;background:#14233366;border:2px solid #ffffff80}
@@ -186,7 +186,7 @@
  </div></div>
 
 <div id="mobile"><div class="pad" id="pad"><div id="stickBase"></div><div id="stick"></div></div><div style="display:flex;gap:12px;align-items:end"><button id="sprint">БІГ</button><button id="jump">СТРИБОК</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -443,13 +443,14 @@ const startingSkin=skins.find(x=>x.id===equippedSkin)||skins[0];equippedSkin=sta
 ownedSkins=Array.from(new Set([...ownedSkins,'blue']));localStorage.setItem('triks2_owned_skins',JSON.stringify(ownedSkins));updateProgress();
 
 // ===== ПРОФІЛЬ ТА ПРОГРЕС У FIREBASE =====
-let profileSaveTimer=null;
+let profileSaveTimer=null, profileSyncBlocked=false;
 function profileSnapshot(){
  return {coins, xp, level, ownedSkins, equippedSkin, updatedAt:Date.now()};
 }
 function saveCloudProfile(){
- if(!profileRef||!onlineReady)return;
- profileRef.update(profileSnapshot()).catch(err=>console.warn('Profile sync:',err));
+ if(!profileSyncBlocked&&profileRef&&onlineReady){
+  profileRef.update(profileSnapshot()).catch(err=>{profileSyncBlocked=true;document.getElementById('profileStatus').textContent='⚠️ Додай правила Firebase для профілю';console.warn('Profile sync заблоковано правилами Firebase:',err.message);});
+ }
 }
 function loadCloudProfile(db){
  profileRef=db.ref('playerProfiles/'+onlineUid);
@@ -474,8 +475,9 @@ function loadCloudProfile(db){
   if(profileSaveTimer)clearInterval(profileSaveTimer);
   profileSaveTimer=setInterval(saveCloudProfile,15000);
  }).catch(err=>{
-  document.getElementById('profileStatus').textContent='⚠️ Хмарний профіль недоступний';
-  console.warn('Profile load:',err);
+  profileSyncBlocked=true;
+  document.getElementById('profileStatus').textContent='⚠️ Немає доступу до профілю — перевір правила Firebase';
+  console.warn('Хмарний профіль недоступний через правила Firebase:',err.message);
  });
 }
 
@@ -489,7 +491,7 @@ function goHome(){player.position.set(0,0,5);vy=0;onGround=true;extraJump=true;s
 function goMyHouse(){if(driving)toggleVehicle();player.position.set(43,0,51);vy=0;onGround=true;extraJump=true;showMessage('Ти вдома! 🏡');}
 function toggleVehicle(){if(!driving){if(player.position.distanceTo(car.position)>4.5){showMessage('Підійди до автомобіля 🚗');return;}driving=true;car.position.copy(player.position);car.position.y=0;showMessage('Ти за кермом! F — вийти 🚗');}else{driving=false;player.position.x=car.position.x+2.4;player.position.z=car.position.z;player.position.y=0;showMessage('Ти вийшов з авто');}}
 
-function showMessage(text){msg.textContent=text;msg.style.display='block';msgTimer=1.6;}
+function showMessage(text){showFloatingMessage(text);}
 function toggleDayNight(){dayMode=!dayMode;scene.background.set(dayMode?0x87ceeb:0x101a38);scene.fog.color.set(dayMode?0x87ceeb:0x101a38);sun.intensity=dayMode?2:.35;scene.children.find(o=>o.isHemisphereLight).intensity=dayMode?2:.55;document.getElementById('timeButton').textContent=dayMode?'🌙 Ніч':'☀️ День';}
 document.getElementById('homeButton').addEventListener('click',goHome);
 document.getElementById('timeButton').addEventListener('click',toggleDayNight);
@@ -575,6 +577,39 @@ pad.addEventListener('pointermove',e=>{if(drag)moveJoy(e);});pad.addEventListene
 function moveJoy(e){let r=pad.getBoundingClientRect(),x=e.clientX-r.left-66,y=e.clientY-r.top-66,l=Math.hypot(x,y),k=Math.min(1, l/42);joy={x:l?x/l*k:0,y:l?y/l*k:0};stick.style.left=(40+joy.x*36)+'px';stick.style.top=(40+joy.y*36)+'px';}
 document.getElementById('jump').addEventListener('pointerdown',jump);
 const msg=document.getElementById('message');let msgTimer=0;
+// Повідомлення у вигляді плаваючої таблички над головою гравця
+const floatingCanvas=document.createElement('canvas');
+floatingCanvas.width=768;floatingCanvas.height=160;
+const floatingCtx=floatingCanvas.getContext('2d');
+const floatingTexture=new THREE.CanvasTexture(floatingCanvas);
+floatingTexture.colorSpace=THREE.SRGBColorSpace;
+const floatingMaterial=new THREE.SpriteMaterial({map:floatingTexture,transparent:true,depthTest:false,depthWrite:false});
+const floatingMessage=new THREE.Sprite(floatingMaterial);
+floatingMessage.scale.set(5.2,1.08,1);
+floatingMessage.visible=false;
+floatingMessage.renderOrder=999;
+scene.add(floatingMessage);
+function showFloatingMessage(text){
+ const label=String(text||'');
+ floatingCtx.clearRect(0,0,floatingCanvas.width,floatingCanvas.height);
+ floatingCtx.fillStyle='rgba(13,27,42,0.88)';
+ floatingCtx.strokeStyle='rgba(255,255,255,0.9)';
+ floatingCtx.lineWidth=5;
+ floatingCtx.beginPath();
+ floatingCtx.roundRect(8,8,752,144,38);
+ floatingCtx.fill();floatingCtx.stroke();
+ let size=label.length>42?35:label.length>28?42:50;
+ floatingCtx.font='bold '+size+'px Arial';
+ floatingCtx.textAlign='center';floatingCtx.textBaseline='middle';
+ floatingCtx.fillStyle='#ffffff';
+ floatingCtx.shadowColor='#000000';floatingCtx.shadowBlur=5;
+ floatingCtx.fillText(label,384,80,710);
+ floatingCtx.shadowBlur=0;
+ floatingTexture.needsUpdate=true;
+ floatingMessage.visible=true;
+ floatingMessage.material.opacity=1;
+ msgTimer=2.15;
+}
 const clock=new THREE.Clock();
 // ===== НАДІЙНЕ ОБЕРТАННЯ КАМЕРИ 360° =====
 
@@ -742,7 +777,12 @@ for(const id in remotePlayers){
 }
 
 for(let i=coinMeshes.length-1;i>=0;i--){let c=coinMeshes[i];c.rotation.z+=dt*2;c.position.y=1.15+Math.sin(performance.now()*.002+i)*.15;if(c.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z))<1.35){scene.remove(c);coinMeshes.splice(i,1);coins++;localStorage.setItem('triks2_coins',String(coins));document.getElementById('count').textContent=coins;missionProgress('coins');addXP(25);saveCloudProfile();showMessage('Монету зібрано! +25 XP 🪙');}}
-if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)msg.style.display='none';}
+if(msgTimer>0){
+ msgTimer-=dt;
+ floatingMessage.position.set(player.position.x,player.position.y+3.55,player.position.z);
+ floatingMessage.material.opacity=Math.min(1,msgTimer/0.45);
+ if(msgTimer<=0)floatingMessage.visible=false;
+}
 
 // ===== КАМЕРА ЗА НАПРЯМКОМ РУХУ =====
 
