@@ -131,6 +131,12 @@
   #sprint,#jump{width:42px;height:42px}
 }
 
+/* Compact friends shortcut */
+#socialOpen{padding:6px 9px;font-size:11px;line-height:1;min-width:0;min-height:0;border-radius:9px}
+@media(max-width:650px){
+  #socialOpen{width:30px;height:30px;min-width:30px;min-height:30px;padding:0!important;display:grid;place-items:center;font-size:0!important;border-radius:8px;}
+  #socialOpen:after{content:'👥';font-size:15px;line-height:1}
+}
 </style>
 </head>
 <body>
