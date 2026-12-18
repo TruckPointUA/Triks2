@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Triks2 v5 — Максим Мочурад</title>
+<title>Triks2 v9 — Максим Мочурад</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Arial,sans-serif;touch-action:none}
 #game{display:block;width:100%;height:100%}
@@ -11,6 +11,31 @@
 .panel{background:#142333cc;border:1px solid #ffffff40;border-radius:12px;padding:10px 14px;font-weight:700}
 #help{font-size:12px;line-height:1.5;max-width:220px}
 #coins{font-size:16px}
+#stats{position:fixed;top:72px;left:12px;width:190px;z-index:3;color:white;text-shadow:0 1px 3px #000;pointer-events:none;font-size:12px;font-weight:bold}
+.statTrack{height:9px;background:#142333bb;border:1px solid #ffffff88;border-radius:8px;overflow:hidden;margin:4px 0 8px}
+.statFill{height:100%;width:100%;border-radius:8px;transition:width .08s linear}
+#staminaFill{background:#36d982}#healthFill{background:#ff5757}
+#actionButtons{position:fixed;right:14px;top:72px;display:flex;gap:7px;z-index:5}
+#actionButtons button{border:1px solid #ffffff66;border-radius:10px;background:#142333dd;color:white;padding:8px 10px;font-weight:bold}
+#progress{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:4;color:#fff;text-shadow:0 2px 4px #000;text-align:center;font-size:12px;font-weight:bold;pointer-events:none}
+#levelTrack{width:150px;height:8px;background:#142333cc;border:1px solid #ffffff88;border-radius:8px;overflow:hidden;margin-top:4px}
+#xpFill{height:100%;width:0;background:#ffd43b}
+#shopOverlay{display:none;position:fixed;inset:0;z-index:30;background:#07111ddd;align-items:center;justify-content:center;padding:16px;color:white;text-shadow:none}
+#shopPanel{width:min(520px,100%);max-height:85vh;overflow:auto;background:#172a3d;border:1px solid #ffffff44;border-radius:18px;padding:18px;box-shadow:0 16px 50px #0009}
+#shopHeader{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#shopHeader button,.skinCard button{border:0;border-radius:9px;padding:9px 12px;font-weight:bold;cursor:pointer}
+#skinGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.skinCard{background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:12px}
+.skinSwatch{height:38px;border-radius:8px;margin-bottom:8px;border:1px solid #ffffff55}
+.skinCard button{width:100%;margin-top:8px;background:#ffca3a;color:#222}
+#shopOpen{position:fixed;left:14px;bottom:18px;z-index:10;border:1px solid #ffffff55;color:white;font-weight:bold;cursor:pointer}
+#questPanel{position:fixed;right:14px;top:155px;width:220px;z-index:4;color:#fff;text-shadow:0 1px 3px #000;font-size:12px;pointer-events:none}
+.questRow{background:#142333dd;border:1px solid #ffffff35;border-radius:9px;padding:8px;margin-top:6px}
+#attackButton{position:fixed;right:22px;bottom:105px;z-index:8;width:76px;height:76px;border:0;border-radius:50%;background:#ef5350;color:white;font-weight:900;box-shadow:0 4px 0 #a72d2a;touch-action:none}
+#profileStatus{position:fixed;left:12px;top:155px;z-index:4;color:#fff;text-shadow:0 1px 3px #000;font-size:11px;pointer-events:none}
+@media(max-width:650px){#questPanel{top:220px;right:8px;width:160px;font-size:10px}#attackButton{right:18px;bottom:250px;width:64px;height:64px}#profileStatus{top:205px;left:8px}}
+@media(max-width:650px){#progress{top:62px}#shopOpen{bottom:160px}#actionButtons{top:112px;right:8px;flex-direction:column}#stats{top:112px;left:8px;width:145px}#skinGrid{grid-template-columns:1fr 1fr}}
+#sprint{pointer-events:auto;border:0;border-radius:50%;width:68px;height:68px;background:#55d6a0;color:#10251c;font-weight:900;font-size:12px;box-shadow:0 4px 0 #24865d;touch-action:none}
 #message{position:fixed;top:82px;left:50%;transform:translateX(-50%);background:#142333dd;color:white;padding:9px 15px;border-radius:20px;font-weight:bold;display:none;pointer-events:none}
 #mobile{position:fixed;inset:auto 0 18px 0;display:none;justify-content:space-between;align-items:end;padding:0 18px;pointer-events:none}
 .pad{width:132px;height:132px;position:relative;pointer-events:auto}
@@ -29,22 +54,48 @@
 #chatForm{display:flex;gap:6px;margin-top:8px}
 #chatInput{min-width:0;flex:1;border:0;border-radius:8px;padding:9px}
 #chatForm button{background:#ffca3a;font-weight:900}
-@media(max-width:650px){#online{font-size:11px;padding:8px}#coins{font-size:12px;padding:8px}#chatOpen{bottom:160px}#chatBox{bottom:210px}}
+@media(max-width:650px){#socialOpen{bottom:200px;right:8px}#online{font-size:11px;padding:8px}#coins{font-size:12px;padding:8px}#chatOpen{bottom:160px}#chatBox{bottom:210px}}
 
 @media (pointer:coarse){#mobile{display:flex}#help{display:none}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-<div id="hud"><div class="panel"><div style="font-size:20px">🧱 Triks2</div><div style="font-size:11px;font-weight:500">Максим Мочурад</div></div><div id="coins" class="panel">🪙 Монети: <span id="count">0</span></div><div id="online" class="panel">🟢 Онлайн: <span id="onlineCount">1</span></div><div id="help" class="panel">Керування:<br>W A S D або стрілки — рух<br>Пробіл — стрибок<br>Збери золоті монети!<br>Онлайн: інші гравці з'являються у світі.</div></div>
+<div id="hud"><div class="panel"><div style="font-size:20px">🧱 Triks2 v9</div><div style="font-size:11px;font-weight:500">Максим Мочурад</div></div><div id="coins" class="panel">🪙 Монети: <span id="count">0</span></div><div id="online" class="panel">🟢 Онлайн: <span id="onlineCount">1</span></div><div id="help" class="panel">Керування:<br>W A S D або стрілки — рух<br>Пробіл — подвійний стрибок<br>Shift — швидкий біг<br>H — повернутися на базу<br>N — день/ніч<br>E — атакувати · F — авто<br>G — мій будинок<br>Збери золоті монети!<br>Онлайн: інші гравці з'являються у світі.</div></div>
+<div id="stats"><div>⚡ Витривалість</div><div class="statTrack"><div id="staminaFill" class="statFill"></div></div><div>❤️ Здоров’я</div><div class="statTrack"><div id="healthFill" class="statFill"></div></div></div>
+<div id="actionButtons"><button id="homeButton">🏠 Додому</button><button id="timeButton">🌙 Ніч</button><button id="shopOpenInline" onclick="document.getElementById('shopOpen').click()">🎨 Образи</button><button id="vehicleButton">🚗 Авто</button><button id="myHomeButton">🏡 Дім</button></div>
+<div id="questPanel" class="panel"><b>📜 Завдання</b><div id="questList"></div></div>
+<div id="profileStatus">☁️ Профіль: очікування Firebase…</div>
+<button id="attackButton" aria-label="Атакувати">⚔️ АТАКА</button>
+<div id="progress">⭐ Рівень <span id="levelText">1</span> · <span id="xpText">0/100 XP</span><div id="levelTrack"><div id="xpFill"></div></div></div>
 <div id="message">Монету зібрано! 🪙</div>
+<button id="shopOpen" class="panel">🛒 Магазин</button>
+<div id="shopOverlay"><div id="shopPanel">
+  <div id="shopHeader"><div><h2 style="margin:0">🛒 Магазин Triks2</h2><div style="margin-top:5px">Твої монети: 🪙 <b id="shopCoins">0</b></div></div><button id="shopClose">✕</button></div>
+  <p style="font-size:13px;color:#c8d7e5">Купуй образи персонажа за монети. Придбані образи залишаються у твоєму профілі на цьому пристрої.</p>
+  <div id="skinGrid"></div>
+</div></div>
 <div id="chatBox" class="panel">
   <div class="chatHead"><b>💬 Чат Triks2</b><button id="chatToggle">×</button></div>
   <div id="chatMessages"></div>
   <form id="chatForm"><input id="chatInput" maxlength="300" placeholder="Напиши повідомлення..." autocomplete="off"><button type="submit">➤</button></form>
 </div>
 <button id="chatOpen" class="panel">💬 Чат</button>
-<div id="mobile"><div class="pad" id="pad"><div id="stickBase"></div><div id="stick"></div></div><button id="jump">СТРИБОК</button></div>
+<button id="socialOpen" class="panel" style="position:fixed;right:14px;bottom:58px;z-index:10;color:white;border:1px solid #ffffff55;font-weight:bold;cursor:pointer">👥 Друзі</button>
+<div id="socialPanel" style="display:none;position:fixed;z-index:40;inset:0;background:#07111ddd;align-items:center;justify-content:center;padding:12px;color:white;text-shadow:none">
+ <div style="width:min(520px,100%);max-height:90vh;overflow:auto;background:#172a3d;border:1px solid #ffffff44;border-radius:16px;padding:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👥 Друзі та повідомлення</h2><button id="socialClose">✕</button></div>
+  <p style="font-size:12px;color:#c8d7e5">Твій ID: <b id="myUid">Очікування…</b> — поділися ним із другом.</p>
+  <div style="display:flex;gap:6px"><input id="friendUid" placeholder="UID друга" style="min-width:0;flex:1;padding:10px;border-radius:8px;border:0"><button id="addFriend">Додати</button></div>
+  <h3>Запити в друзі</h3><div id="friendRequests" style="font-size:13px"></div>
+  <h3>Мої друзі</h3><div id="friendList" style="font-size:13px"></div>
+  <h3>Приватні повідомлення</h3><div style="display:flex;gap:6px"><input id="dmUid" placeholder="UID друга для чату" style="min-width:0;flex:1;padding:10px;border-radius:8px;border:0"><button id="openDm">Відкрити</button></div>
+  <div id="dmMessages" style="height:140px;overflow:auto;background:#0d1b29;border-radius:8px;padding:8px;margin-top:8px;font-size:13px"></div>
+  <form id="dmForm" style="display:flex;gap:6px;margin-top:7px"><input id="dmInput" maxlength="300" placeholder="Приватне повідомлення…" style="min-width:0;flex:1;padding:10px;border-radius:8px;border:0"><button>➤</button></form>
+  <hr style="border-color:#ffffff33"><h3>🔐 Обліковий запис</h3><input id="accountEmail" type="email" placeholder="Email" style="width:100%;padding:10px;border:0;border-radius:8px;margin:3px 0"><input id="accountPassword" type="password" minlength="6" placeholder="Пароль (мінімум 6 символів)" style="width:100%;padding:10px;border:0;border-radius:8px;margin:3px 0"><div style="display:flex;gap:7px;flex-wrap:wrap"><button id="registerAccount">Зберегти гостьовий профіль</button><button id="loginAccount">Увійти в акаунт</button></div><p style="font-size:11px;color:#c8d7e5">Реєстрація прив’яже поточний гостьовий профіль до email, щоб зберегти його UID та прогрес.</p>
+ </div></div>
+
+<div id="mobile"><div class="pad" id="pad"><div id="stickBase"></div><div id="stick"></div></div><div style="display:flex;gap:12px;align-items:end"><button id="sprint">БІГ</button><button id="jump">СТРИБОК</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -56,21 +107,58 @@
 
 const canvas=document.getElementById('game');
 if(!window.THREE){document.body.innerHTML='<div style="padding:30px;color:white">Не вдалося завантажити 3D-рушій. Перевір підключення до інтернету та перезавантаж сторінку.</div>';return;}
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,35,100);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,200);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,55,220);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
 scene.add(new THREE.HemisphereLight(0xffffff,0x637b55,2));
 const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-15,30,15);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 const grass=mat(0x62ad4d),road=mat(0x454b54),line=mat(0xffffff),wood=mat(0x9a6338),roof=mat(0xc94c3b),blue=mat(0x3185d5),skin=mat(0xffc58c),dark=mat(0x26384a),gold=mat(0xffd52a);
 function cube(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
-cube(0,-.55,0,100,1,100,grass);
+cube(0,-.55,0,240,1,240,grass);
 cube(0,.01,0,9,.08,100,road);cube(0,.02,0,100,.08,9,road);
 for(let i=-45;i<=45;i+=8){cube(0,.07,i,.22,.02,3,line);cube(i,.07,0,3,.02,.22,line);}
+// Відкритий світ: довгі дороги до нових районів
+cube(0,.01,0,9,.08,240,road);cube(0,.02,0,240,.08,9,road);
+for(let i=-112;i<=112;i+=8){cube(0,.07,i,.22,.02,3,line);cube(i,.07,0,3,.02,.22,line);}
+
 function house(x,z,color){cube(x,1.5,z,5,3.0,5,mat(color));cube(x,3.55,z,5.8,1.2,5.8,roof);cube(x,1,z+2.53,1,2,.08,wood);cube(x-1.3,1.8,z+2.55,1,1,.08,blue);cube(x+1.3,1.8,z+2.55,1,1,.08,blue);}
 house(-12,-12,0xe9d39b);house(13,-14,0xd8e4ec);house(-14,14,0xe5b7a5);house(15,14,0xd6df9c);
+// Новий міський квартал: магазин, арена та сервісний центр
+function cityBuilding(x,z,w,h,d,wallColor,roofColor){
+ cube(x,h/2,z,w,h,d,mat(wallColor));
+ cube(x,h+.35,z,w+1,.7,d+1,mat(roofColor));
+ cube(x,h*.42,z+d/2+.04,1.2,h*.72,.1,wood);
+ cube(x-w*.28,h*.62,z+d/2+.06,.85,.85,.08,blue);
+ cube(x+w*.28,h*.62,z+d/2+.06,.85,.85,.08,blue);
+}
+cityBuilding(31,-25,8,6,7,0xd6dce5,0x3568a8);
+cityBuilding(31,-10,9,8,8,0xf1d18d,0xd35445);
+cityBuilding(-31,27,9,7,8,0xb8d8cf,0x3d8b70);
+// Додаткові райони відкритого світу
+cityBuilding(65,-55,14,11,12,0xd7dce8,0x536d9a);
+cityBuilding(78,-35,12,8,11,0xe6c99c,0xc45b45);
+cityBuilding(-72,62,15,12,13,0xc3d9d0,0x43866e);
+cityBuilding(-88,35,12,9,10,0xd8d0e8,0x8055a5);
+cityBuilding(60,70,16,10,14,0xe4d7b9,0x9c6b42);
+
+const arenaRing=cube(0,.08,31,22,.12,18,mat(0x8d9aa6));
+for(let x=-10;x<=10;x+=5){cube(x,.55,31, .35,.9,.35,mat(0xf1c40f));}
+
 function tree(x,z){cube(x,1.1,z,.65,2.2,.65,wood);let t=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,2.6),mat(0x278342));t.position.set(x,3,z);t.castShadow=true;scene.add(t);}
 for(let i=0;i<30;i++){let a=(i*17%90)-45,b=(i*29%90)-45;if(Math.abs(a)<8||Math.abs(b)<8)continue;tree(a,b);}
+// Власний будинок гравця
+const myHouse=new THREE.Group();scene.add(myHouse);myHouse.position.set(43,0,43);
+function housePart(parent,w,h,d,color,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+housePart(myHouse,10,5,9,0xd8d0b8,0,2.5,0);housePart(myHouse,11,1.5,10,0x8e5141,0,5.7,0);
+housePart(myHouse,1.4,2.8,.12,0x6a422c,0,1.4,4.56);housePart(myHouse,1.5,1.5,.15,0x69b9e8,-2,3.2,4.56);housePart(myHouse,1.5,1.5,.15,0x69b9e8,2,3.2,4.56);
+const homeSign=makeNameSprite('МІЙ БУДИНОК');homeSign.position.set(0,7.5,0);homeSign.scale.set(2.5,.6,1);myHouse.add(homeSign);
+// Автомобіль, яким можна керувати (F — сісти/вийти)
+const car=new THREE.Group();scene.add(car);
+housePart(car,2.8,.75,4.8,0xe2b52d,0,.9,0);housePart(car,2.25,1.05,2.3,0x3c536b,0,1.65,-.25);
+const wheelMat=mat(0x20242a);for(const x of [-1.42,1.42])for(const z of [-1.45,1.45]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,.55,z);w.castShadow=true;car.add(w);}
+car.position.set(4,0,7);let driving=false;
+
 // ===== ROBLOX-STYLE AVATAR (R6: голова, тулуб, руки та ноги) =====
 function makeAvatar(parent, shirtMaterial=blue, skinMaterial=skin, pantsMaterial=dark, withName=''){
   const root=new THREE.Group();parent.add(root);
@@ -109,7 +197,7 @@ const firebaseConfig = {
   appId: "1:752820519007:web:e36977c55da78e0635dbea",
   measurementId: "G-9ZYWTYVLYY"
 };
-let onlineUid=null, positionRef=null, remotePlayers={}, onlineReady=false;
+let onlineUid=null, positionRef=null, profileRef=null, remotePlayers={}, onlineReady=false;
 let playerName=localStorage.getItem('triks2_player_name') || '';
 if(!playerName){
   playerName=(prompt('Як тебе звати у Triks2?', 'Гравець') || 'Гравець').trim().slice(0,24) || 'Гравець';
@@ -151,7 +239,7 @@ function addChatLine(data){
 function startOnline(){
   if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
   const db=firebase.database();
-  firebase.auth().signInAnonymously().then(async cred=>{
+  (firebase.auth().currentUser ? Promise.resolve({user:firebase.auth().currentUser}) : firebase.auth().signInAnonymously()).then(async cred=>{
     onlineUid=cred.user.uid;
     positionRef=db.ref('playerPositions/'+onlineUid);
     const initial={x:player.position.x,y:player.position.y,z:player.position.z,rotation:player.rotation.y,name:playerName,updatedAt:Date.now()};
@@ -163,6 +251,7 @@ function startOnline(){
     db.ref('playerPositions').on('value',s=>{document.getElementById('onlineCount').textContent=Object.keys(s.val()||{}).length||1;});
     db.ref('chat').limitToLast(30).on('child_added',s=>addChatLine(s.val()||{}));
     onlineReady=true;
+    loadCloudProfile(db);
     setInterval(()=>{
       if(!onlineReady||!positionRef)return;
       positionRef.update({x:player.position.x,y:player.position.y,z:player.position.z,rotation:player.rotation.y,name:playerName,updatedAt:Date.now()}).catch(console.warn);
@@ -173,6 +262,23 @@ function startOnline(){
   });
 }
 startOnline();
+// ===== ДРУЗІ ТА ПРИВАТНІ ПОВІДОМЛЕННЯ =====
+let activeDmUid=null,dmListener=null;
+const socialPanel=document.getElementById('socialPanel');
+document.getElementById('socialOpen').onclick=()=>socialPanel.style.display='flex';
+document.getElementById('socialClose').onclick=()=>socialPanel.style.display='none';
+function safeText(el,value){el.textContent=String(value||'');}
+function socialDb(){return firebase.database();}
+function renderSocialList(container,items,kind){container.textContent='';const entries=Object.entries(items||{});if(!entries.length){container.textContent='Поки що порожньо.';return;}entries.forEach(([uid,data])=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center;justify-content:space-between;padding:7px;border-bottom:1px solid #ffffff22';const label=document.createElement('span');label.textContent=(data.name||'Гравець')+' · '+uid.slice(0,9);row.append(label);if(kind==='request'){const b=document.createElement('button');b.textContent='Прийняти';b.onclick=()=>{const updates={};updates['friends/'+onlineUid+'/'+uid]={uid,name:data.name||'Гравець',createdAt:Date.now()};updates['friends/'+uid+'/'+onlineUid]={uid:onlineUid,name:playerName,createdAt:Date.now()};updates['friendRequests/'+onlineUid+'/'+uid]=null;socialDb().ref().update(updates).catch(e=>showMessage('Не вдалося прийняти запит: '+e.message));};row.append(b);}else{const b=document.createElement('button');b.textContent='Написати';b.onclick=()=>{document.getElementById('dmUid').value=uid;openDm(uid);};row.append(b);}container.append(row);});}
+function setupSocial(){if(!onlineUid)return;safeText(document.getElementById('myUid'),onlineUid);const db=socialDb();db.ref('friendRequests/'+onlineUid).on('value',s=>renderSocialList(document.getElementById('friendRequests'),s.val(),'request'));db.ref('friends/'+onlineUid).on('value',s=>renderSocialList(document.getElementById('friendList'),s.val(),'friend'));}
+function openDm(uid){uid=(uid||document.getElementById('dmUid').value).trim();if(!uid||uid===onlineUid){showMessage('Вкажи UID іншого гравця');return;}activeDmUid=uid;document.getElementById('dmUid').value=uid;const pair=[onlineUid,uid].sort().join('_');if(dmListener)dmListener.off();const box=document.getElementById('dmMessages');box.textContent='Завантаження…';dmListener=socialDb().ref('privateMessages/'+pair).limitToLast(40);dmListener.on('value',s=>{box.textContent='';s.forEach(child=>{const d=child.val()||{},line=document.createElement('div');line.style.margin='5px 0';line.textContent=(d.name||'Гравець')+': '+String(d.text||'');box.append(line);});box.scrollTop=box.scrollHeight;});}
+document.getElementById('addFriend').onclick=()=>{const uid=document.getElementById('friendUid').value.trim();if(!onlineUid||!uid||uid===onlineUid){showMessage('Перевір UID друга');return;}socialDb().ref('friendRequests/'+uid+'/'+onlineUid).set({uid:onlineUid,name:playerName,createdAt:Date.now()}).then(()=>showMessage('Запит у друзі надіслано 👥')).catch(e=>showMessage('Помилка: '+e.message));};
+document.getElementById('openDm').onclick=()=>openDm();
+document.getElementById('dmForm').addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('dmInput'),value=input.value.trim();if(!activeDmUid||!value)return;const pair=[onlineUid,activeDmUid].sort().join('_');socialDb().ref('privateMessages/'+pair).push({uid:onlineUid,name:playerName,text:value.slice(0,300),createdAt:Date.now()}).then(()=>input.value='').catch(err=>showMessage('Не вдалося надіслати: '+err.message));});
+// Реєстрація прив'язує email до поточного анонімного UID; вхід відновлює акаунт.
+document.getElementById('registerAccount').onclick=async()=>{const email=document.getElementById('accountEmail').value.trim(),password=document.getElementById('accountPassword').value;if(!email||password.length<6){showMessage('Вкажи email і пароль від 6 символів');return;}try{const user=firebase.auth().currentUser;if(user&&user.isAnonymous){const credential=firebase.auth.EmailAuthProvider.credential(email,password);await user.linkWithCredential(credential);}else{await firebase.auth().createUserWithEmailAndPassword(email,password);}showMessage('Акаунт збережено! Перезавантаження…');setTimeout(()=>location.reload(),900);}catch(e){showMessage('Помилка акаунта: '+e.message);}};
+document.getElementById('loginAccount').onclick=async()=>{const email=document.getElementById('accountEmail').value.trim(),password=document.getElementById('accountPassword').value;if(!email||!password){showMessage('Вкажи email і пароль');return;}try{await firebase.auth().signInWithEmailAndPassword(email,password);showMessage('Вхід успішний! Перезавантаження…');setTimeout(()=>location.reload(),900);}catch(e){showMessage('Не вдалося увійти: '+e.message);}};
+const socialWait=setInterval(()=>{if(onlineUid){setupSocial();clearInterval(socialWait);}},500);
 const chatBox=document.getElementById('chatBox');
 document.getElementById('chatOpen').onclick=()=>chatBox.style.display='block';
 document.getElementById('chatToggle').onclick=()=>chatBox.style.display='none';
@@ -183,10 +289,195 @@ document.getElementById('chatForm').addEventListener('submit',e=>{
     .then(()=>input.value='').catch(err=>console.warn('Chat send:',err));
 });
 
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')jump();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let vy=0,onGround=true,coins=0;const coinMeshes=[];
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space'){e.preventDefault();jump();}if(e.key.toLowerCase()==='h')goHome();if(e.key.toLowerCase()==='n')toggleDayNight();if(e.key.toLowerCase()==='f')toggleVehicle();if(e.key.toLowerCase()==='g')goMyHouse();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let vy=0,onGround=true,coins=Number(localStorage.getItem('triks2_coins')||0),stamina=100,health=100,extraJump=true,dayMode=true;
+let xp=Math.max(0,Number(localStorage.getItem('triks2_xp')||0));
+let level=Math.max(1,Number(localStorage.getItem('triks2_level')||1));
+const skins=[
+ {id:'blue',name:'Класичний',color:0x3185d5,cost:0},
+ {id:'red',name:'Вогняний',color:0xe74c3c,cost:40},
+ {id:'green',name:'Лісовий',color:0x22a06b,cost:75},
+ {id:'purple',name:'Неоновий',color:0x9254de,cost:120},
+ {id:'gold',name:'Золотий',color:0xe0a800,cost:200},
+ {id:'pink',name:'Рожевий',color:0xe84393,cost:160}
+];
+let ownedSkins=JSON.parse(localStorage.getItem('triks2_owned_skins')||'["blue"]');
+let equippedSkin=localStorage.getItem('triks2_equipped_skin')||'blue';
+function xpNeeded(){return level*100;}
+function updateProgress(){
+ document.getElementById('levelText').textContent=level;
+ document.getElementById('xpText').textContent=xp+'/'+xpNeeded()+' XP';
+ document.getElementById('xpFill').style.width=(xp/xpNeeded()*100)+'%';
+ document.getElementById('shopCoins').textContent=coins;
+}
+function addXP(amount){
+ xp+=amount;
+ while(xp>=xpNeeded()){xp-=xpNeeded();level++;showMessage('Новий рівень! ⭐ Рівень '+level);}
+ localStorage.setItem('triks2_xp',String(xp));localStorage.setItem('triks2_level',String(level));updateProgress();saveCloudProfile();
+}
+function equipSkin(id){
+ const skinData=skins.find(x=>x.id===id);if(!skinData||!ownedSkins.includes(id))return;
+ equippedSkin=id;blue.color.setHex(skinData.color);localStorage.setItem('triks2_equipped_skin',id);saveCloudProfile();
+ renderShop();showMessage('Образ змінено: '+skinData.name+' 🎨');
+}
+function renderShop(){
+ const grid=document.getElementById('skinGrid');grid.textContent='';
+ document.getElementById('shopCoins').textContent=coins;
+ skins.forEach(item=>{
+  const card=document.createElement('div');card.className='skinCard';
+  const swatch=document.createElement('div');swatch.className='skinSwatch';swatch.style.background='#'+item.color.toString(16).padStart(6,'0');
+  const title=document.createElement('b');title.textContent=item.name;
+  const price=document.createElement('div');price.style.cssText='font-size:12px;margin-top:5px;color:#d5e2ef';price.textContent=item.cost===0?'Безкоштовно':'🪙 '+item.cost;
+  const btn=document.createElement('button');
+  const owned=ownedSkins.includes(item.id);
+  btn.textContent=equippedSkin===item.id?'✓ Одягнено':owned?'Одягнути':'Купити';
+  btn.disabled=equippedSkin===item.id;
+  if(btn.disabled)btn.style.opacity='.65';
+  btn.addEventListener('click',()=>{
+   if(owned){equipSkin(item.id);return;}
+   if(coins<item.cost){showMessage('Недостатньо монет 🪙');return;}
+   coins-=item.cost;ownedSkins.push(item.id);
+   localStorage.setItem('triks2_coins',String(coins));localStorage.setItem('triks2_owned_skins',JSON.stringify(ownedSkins));saveCloudProfile();
+   document.getElementById('count').textContent=coins;
+updateProgress();equipSkin(item.id);
+  });
+  card.append(swatch,title,price,btn);grid.appendChild(card);
+ });
+ updateProgress();
+}
+document.getElementById('shopOpen').addEventListener('click',()=>{renderShop();document.getElementById('shopOverlay').style.display='flex';});
+document.getElementById('shopClose').addEventListener('click',()=>document.getElementById('shopOverlay').style.display='none');
+document.getElementById('shopOverlay').addEventListener('click',e=>{if(e.target.id==='shopOverlay')e.currentTarget.style.display='none';});
+const startingSkin=skins.find(x=>x.id===equippedSkin)||skins[0];equippedSkin=startingSkin.id;blue.color.setHex(startingSkin.color);
+ownedSkins=Array.from(new Set([...ownedSkins,'blue']));localStorage.setItem('triks2_owned_skins',JSON.stringify(ownedSkins));updateProgress();
+
+// ===== ПРОФІЛЬ ТА ПРОГРЕС У FIREBASE =====
+let profileSaveTimer=null;
+function profileSnapshot(){
+ return {coins, xp, level, ownedSkins, equippedSkin, updatedAt:Date.now()};
+}
+function saveCloudProfile(){
+ if(!profileRef||!onlineReady)return;
+ profileRef.update(profileSnapshot()).catch(err=>console.warn('Profile sync:',err));
+}
+function loadCloudProfile(db){
+ profileRef=db.ref('playerProfiles/'+onlineUid);
+ profileRef.once('value').then(s=>{
+  const cloud=s.val();
+  if(cloud){
+   coins=Math.max(coins,Math.max(0,Number(cloud.coins)||0));
+   level=Math.max(level,Math.max(1,Number(cloud.level)||1));
+   xp=Math.max(xp,Math.max(0,Number(cloud.xp)||0));
+   if(Array.isArray(cloud.ownedSkins))ownedSkins=Array.from(new Set([...ownedSkins,...cloud.ownedSkins,'blue']));
+   if(cloud.equippedSkin&&ownedSkins.includes(cloud.equippedSkin))equippedSkin=cloud.equippedSkin;
+   const chosen=skins.find(x=>x.id===equippedSkin)||skins[0];blue.color.setHex(chosen.color);
+   localStorage.setItem('triks2_coins',String(coins));
+   localStorage.setItem('triks2_xp',String(xp));
+   localStorage.setItem('triks2_level',String(level));
+   localStorage.setItem('triks2_owned_skins',JSON.stringify(ownedSkins));
+   localStorage.setItem('triks2_equipped_skin',equippedSkin);
+   document.getElementById('count').textContent=coins;updateProgress();renderShop();
+  }
+  document.getElementById('profileStatus').textContent='☁️ Профіль синхронізовано';
+  saveCloudProfile();
+  if(profileSaveTimer)clearInterval(profileSaveTimer);
+  profileSaveTimer=setInterval(saveCloudProfile,15000);
+ }).catch(err=>{
+  document.getElementById('profileStatus').textContent='⚠️ Хмарний профіль недоступний';
+  console.warn('Profile load:',err);
+ });
+}
+
+document.getElementById('count').textContent=coins;
+const staminaFill=document.getElementById('staminaFill'),healthFill=document.getElementById('healthFill');
+let sprintTouch=false;
+const sprintButton=document.getElementById('sprint');
+['pointerdown'].forEach(ev=>sprintButton.addEventListener(ev,e=>{e.preventDefault();sprintTouch=true;}));
+['pointerup','pointercancel','pointerleave'].forEach(ev=>sprintButton.addEventListener(ev,()=>sprintTouch=false));
+function goHome(){player.position.set(0,0,5);vy=0;onGround=true;extraJump=true;showMessage('Повернення на базу 🏠');}
+function goMyHouse(){if(driving)toggleVehicle();player.position.set(43,0,51);vy=0;onGround=true;extraJump=true;showMessage('Ти вдома! 🏡');}
+function toggleVehicle(){if(!driving){if(player.position.distanceTo(car.position)>4.5){showMessage('Підійди до автомобіля 🚗');return;}driving=true;car.position.copy(player.position);car.position.y=0;showMessage('Ти за кермом! F — вийти 🚗');}else{driving=false;player.position.x=car.position.x+2.4;player.position.z=car.position.z;player.position.y=0;showMessage('Ти вийшов з авто');}}
+
+function showMessage(text){msg.textContent=text;msg.style.display='block';msgTimer=1.6;}
+function toggleDayNight(){dayMode=!dayMode;scene.background.set(dayMode?0x87ceeb:0x101a38);scene.fog.color.set(dayMode?0x87ceeb:0x101a38);sun.intensity=dayMode?2:.35;scene.children.find(o=>o.isHemisphereLight).intensity=dayMode?2:.55;document.getElementById('timeButton').textContent=dayMode?'🌙 Ніч':'☀️ День';}
+document.getElementById('homeButton').addEventListener('click',goHome);
+document.getElementById('timeButton').addEventListener('click',toggleDayNight);
+document.getElementById('vehicleButton').addEventListener('click',toggleVehicle);
+document.getElementById('myHomeButton').addEventListener('click',goMyHouse);
+const coinMeshes=[];
 for(let i=0;i<12;i++){let x=((i*13)%34)-17,z=((i*19)%34)-17;if(Math.abs(x)<5&&Math.abs(z)<5)x+=10;let c=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,8,16),gold);c.position.set(x,1.15,z);c.rotation.x=Math.PI/2;c.castShadow=true;scene.add(c);coinMeshes.push(c);}
-function jump(){if(onGround){vy=8;onGround=false;}}
+
+// ===== МІСІЇ ТА БОЙОВА СИСТЕМА =====
+const missionState=JSON.parse(localStorage.getItem('triks2_missions')||'{"coins":0,"kills":0,"coinClaimed":false,"killClaimed":false}');
+let collectedForMission=Math.max(0,Number(missionState.coins)||0);
+let defeatedForMission=Math.max(0,Number(missionState.kills)||0);
+let coinRewardClaimed=!!missionState.coinClaimed,killRewardClaimed=!!missionState.killClaimed;
+function saveMissions(){
+ localStorage.setItem('triks2_missions',JSON.stringify({coins:collectedForMission,kills:defeatedForMission,coinClaimed:coinRewardClaimed,killClaimed:killRewardClaimed}));
+}
+function updateMissions(){
+ const list=document.getElementById('questList');if(!list)return;
+ list.textContent='';
+ const tasks=[
+  {label:'Збери 5 монет',value:collectedForMission,target:5,claimed:coinRewardClaimed,id:'coins'},
+  {label:'Переможи 3 ботів',value:defeatedForMission,target:3,claimed:killRewardClaimed,id:'kills'}
+ ];
+ tasks.forEach(t=>{
+  const row=document.createElement('div');row.className='questRow';
+  const title=document.createElement('div');title.textContent=(t.claimed?'✅ ': '🎯 ')+t.label;
+  const progress=document.createElement('div');progress.textContent=Math.min(t.value,t.target)+' / '+t.target;
+  const btn=document.createElement('button');btn.textContent=t.claimed?'Виконано':t.value>=t.target?'Забрати нагороду':'У процесі';
+  btn.disabled=t.claimed||t.value<t.target;
+  btn.style.cssText='margin-top:5px;border:0;border-radius:6px;padding:5px 8px;font-weight:bold;background:'+(btn.disabled?'#718096':'#ffca3a');
+  btn.addEventListener('click',()=>{
+   if(t.id==='coins')coinRewardClaimed=true;else killRewardClaimed=true;
+   coins+=50;localStorage.setItem('triks2_coins',String(coins));document.getElementById('count').textContent=coins;
+   addXP(50);saveMissions();saveCloudProfile();updateMissions();showMessage('Нагорода: +50 монет та +50 XP 🏆');
+  });
+  row.append(title,progress,btn);list.appendChild(row);
+ });
+}
+function missionProgress(type){
+ if(type==='coins')collectedForMission++;if(type==='kills')defeatedForMission++;
+ saveMissions();updateMissions();
+}
+updateMissions();
+
+const enemies=[];
+const enemyShirt=mat(0xc0392b),enemySkin=mat(0xffb58a),enemyPants=mat(0x342b42);
+function spawnEnemy(x,z,index){
+ const group=new THREE.Group();scene.add(group);
+ const parts=makeAvatar(group,enemyShirt,enemySkin,enemyPants,'Бот '+index);
+ group.position.set(x,0,z);
+ const hpBar=cube(x,3.65,z,1.1,.12,.08,mat(0x32d26b));
+ enemies.push({group,parts,hpBar,hp:100,maxHp:100,attackCooldown:0,respawn:0,index});
+}
+spawnEnemy(-22,-8,1);spawnEnemy(22,-7,2);spawnEnemy(-24,24,3);spawnEnemy(25,25,4);
+let attackCooldown=0;
+function attack(){
+ if(driving){showMessage('Вийди з авто, щоб атакувати');return;}
+ if(attackCooldown>0){showMessage('Зачекай трохи…');return;}
+ let target=null,best=4.8;
+ for(const enemy of enemies){
+  if(enemy.hp<=0)continue;
+  const d=player.position.distanceTo(enemy.group.position);
+  if(d<best){best=d;target=enemy;}
+ }
+ if(!target){showMessage('Підійди ближче до бота ⚔️');return;}
+ target.hp=Math.max(0,target.hp-50);
+ target.hpBar.scale.x=Math.max(.05,target.hp/target.maxHp);
+ target.hpBar.position.x=target.group.position.x-(1.1-target.hp/target.maxHp*1.1)/2;
+ if(target.hp<=0){
+  target.group.visible=false;target.hpBar.visible=false;target.respawn=8;
+  coins+=15;document.getElementById('count').textContent=coins;localStorage.setItem('triks2_coins',String(coins));
+  missionProgress('kills');addXP(30);saveCloudProfile();showMessage('Бота переможено! +15 монет 🪙');
+ }else showMessage('Влучання! Здоров’я бота: '+target.hp+' ❤️');
+ attackCooldown=.45;
+}
+document.getElementById('attackButton').addEventListener('pointerdown',e=>{e.preventDefault();attack();});
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='e')attack();});
+
+function jump(){if(onGround){vy=8;onGround=false;extraJump=true;}else if(extraJump){vy=7.2;extraJump=false;showMessage('Подвійний стрибок! 🚀');}}
 const pad=document.getElementById('pad'),stick=document.getElementById('stick');let joy={x:0,y:0},drag=false;
 pad.addEventListener('pointerdown',e=>{drag=true;pad.setPointerCapture(e.pointerId);moveJoy(e);});
 pad.addEventListener('pointermove',e=>{if(drag)moveJoy(e);});pad.addEventListener('pointerup',()=>{drag=false;joy={x:0,y:0};stick.style.left='40px';stick.style.top='40px';});pad.addEventListener('pointercancel',()=>{drag=false;joy={x:0,y:0};});
@@ -313,11 +604,37 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
 let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
 let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
 let v=new THREE.Vector3(side,0,-f);if(v.lengthSq()>1)v.normalize();
-vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true;}
-player.position.x=THREE.MathUtils.clamp(player.position.x,-47,47);player.position.z=THREE.MathUtils.clamp(player.position.z,-47,47);
+vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true;extraJump=true;}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-116,116);player.position.z=THREE.MathUtils.clamp(player.position.z,-116,116);
 const moving=v.lengthSq()>.01;
-if(moving){player.position.addScaledVector(v,(keys.shift?11:8)*dt);player.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}
-const phase=performance.now()*.012*(keys.shift?1.35:1),swing=moving&&onGround?Math.sin(phase)*.62:0;
+attackCooldown=Math.max(0,attackCooldown-dt);
+for(const enemy of enemies){
+ if(enemy.hp<=0){
+  enemy.respawn-=dt;
+  if(enemy.respawn<=0){enemy.hp=enemy.maxHp;enemy.group.position.set((enemy.index%2? -1:1)*(20+enemy.index),0,enemy.index<3?-8:24);enemy.group.visible=true;enemy.hpBar.visible=true;enemy.hpBar.scale.x=1;}
+  continue;
+ }
+ const dx=player.position.x-enemy.group.position.x,dz=player.position.z-enemy.group.position.z,dist=Math.hypot(dx,dz);
+ if(dist<15&&dist>1.55){
+  enemy.group.position.x+=dx/dist*2.2*dt;enemy.group.position.z+=dz/dist*2.2*dt;
+  enemy.group.rotation.y=Math.atan2(dx,dz)+Math.PI;
+ }
+ enemy.hpBar.position.set(enemy.group.position.x,3.65,enemy.group.position.z);
+ if(dist<1.65){
+  enemy.attackCooldown-=dt;
+  if(enemy.attackCooldown<=0){health=Math.max(0,health-12);enemy.attackCooldown=1.15;showMessage('Бот атакує! ❤️');}
+ }
+}
+if(health<=0){health=100;player.position.set(0,0,5);vy=0;onGround=true;showMessage('Тебе повернуто на базу ❤️');}
+health=Math.min(100,health+1.5*dt);
+const wantsSprint=(keys.shift||sprintTouch)&&moving&&stamina>1;
+if(wantsSprint)stamina=Math.max(0,stamina-30*dt);else stamina=Math.min(100,stamina+19*dt);
+const sprinting=wantsSprint;
+if(moving){const speed=driving?19:(sprinting?12:8);if(driving){car.position.addScaledVector(v,speed*dt);car.position.x=THREE.MathUtils.clamp(car.position.x,-116,116);car.position.z=THREE.MathUtils.clamp(car.position.z,-116,116);if(v.lengthSq()>.01)car.rotation.y=Math.atan2(v.x,v.z)+Math.PI;player.position.copy(car.position);player.rotation.y=car.rotation.y;}else{player.position.addScaledVector(v,speed*dt);player.rotation.y=Math.atan2(v.x,v.z)+Math.PI;}}
+car.visible=true;
+staminaFill.style.width=stamina+'%';
+healthFill.style.width=health+'%';
+const phase=performance.now()*.012*(sprinting?1.5:1),swing=moving&&onGround?Math.sin(phase)*.62:0;
 if(onGround){legL.rotation.x=swing;legR.rotation.x=-swing;armL.rotation.x=-swing*.85;armR.rotation.x=swing*.85;}else{armL.rotation.x=-.9;armR.rotation.x=-.9;legL.rotation.x=.25;legR.rotation.x=-.25;}
 // Плавне наближення інших гравців до останньої отриманої позиції
 for(const id in remotePlayers){
@@ -333,7 +650,7 @@ for(const id in remotePlayers){
   if(!active){r.parts.legL.rotation.x*=.75;r.parts.legR.rotation.x*=.75;r.parts.armL.rotation.x*=.75;r.parts.armR.rotation.x*=.75;}
 }
 
-for(let i=coinMeshes.length-1;i>=0;i--){let c=coinMeshes[i];c.rotation.z+=dt*2;c.position.y=1.15+Math.sin(performance.now()*.002+i)*.15;if(c.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z))<1.35){scene.remove(c);coinMeshes.splice(i,1);coins++;document.getElementById('count').textContent=coins;msg.style.display='block';msgTimer=1.2;}}
+for(let i=coinMeshes.length-1;i>=0;i--){let c=coinMeshes[i];c.rotation.z+=dt*2;c.position.y=1.15+Math.sin(performance.now()*.002+i)*.15;if(c.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z))<1.35){scene.remove(c);coinMeshes.splice(i,1);coins++;localStorage.setItem('triks2_coins',String(coins));document.getElementById('count').textContent=coins;missionProgress('coins');addXP(25);saveCloudProfile();showMessage('Монету зібрано! +25 XP 🪙');}}
 if(msgTimer>0){msgTimer-=dt;if(msgTimer<=0)msg.style.display='none';}
 
 // ===== КАМЕРА ЗА НАПРЯМКОМ РУХУ =====
@@ -361,11 +678,11 @@ const target = new THREE.Vector3(
 );
 
 const horizontalDistance =
-    Math.cos(cameraPitch) * cameraDistance;
+    Math.cos(cameraPitch) * (driving?14:cameraDistance);
 
 const desired = new THREE.Vector3(
     player.position.x - Math.sin(cameraAngle) * horizontalDistance,
-    player.position.y + 2 + Math.sin(cameraPitch) * cameraDistance,
+    player.position.y + 2 + Math.sin(cameraPitch) * (driving?14:cameraDistance),
     player.position.z - Math.cos(cameraAngle) * horizontalDistance
 );
 
