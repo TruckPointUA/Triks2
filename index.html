@@ -54,8 +54,37 @@
 #chatForm{display:flex;gap:6px;margin-top:8px}
 #chatInput{min-width:0;flex:1;border:0;border-radius:8px;padding:9px}
 #chatForm button{background:#ffca3a;font-weight:900}
-@media(max-width:650px){#socialOpen{bottom:200px;right:8px}#online{font-size:11px;padding:8px}#coins{font-size:12px;padding:8px}#chatOpen{bottom:160px}#chatBox{bottom:210px}}
-
+@media(max-width:650px){
+  #hud{inset:6px 6px auto 6px;gap:5px;align-items:flex-start}
+  #hud>.panel{padding:6px 8px;border-radius:9px;font-size:10px}
+  #hud>.panel:first-child div:first-child{font-size:14px!important}
+  #hud>.panel:first-child div:last-child{font-size:9px!important}
+  #coins,#online{font-size:10px;padding:6px 7px;white-space:nowrap}
+  #progress{top:51px;font-size:10px}#levelTrack{width:105px;height:6px}
+  #stats{top:82px;left:7px;width:112px;font-size:10px}
+  .statTrack{height:6px;margin:3px 0 5px}
+  #actionButtons{top:82px;right:7px;width:116px;display:grid;grid-template-columns:repeat(3,34px);gap:4px;justify-content:end}
+  #actionButtons button{width:34px;height:34px;padding:0;border-radius:9px;font-size:0;display:grid;place-items:center}
+  #homeButton:after{content:'🏠';font-size:17px}#timeButton:after{content:'🌙';font-size:17px}
+  #shopOpenInline:after{content:'🎨';font-size:17px}#vehicleButton:after{content:'🚗';font-size:17px}#myHomeButton:after{content:'🏡';font-size:17px}
+  #questPanel{top:150px;right:7px;width:132px;padding:6px;font-size:9px}
+  .questRow{padding:5px;margin-top:4px;border-radius:7px}
+  #profileStatus{top:198px;left:7px;font-size:9px}
+  #attackButton{right:16px;bottom:116px;width:52px;height:52px;font-size:9px;box-shadow:0 3px 0 #a72d2a}
+  #shopOpen{left:7px;bottom:112px;padding:7px 9px;font-size:11px}
+  #socialOpen{right:7px;bottom:172px;padding:7px 9px;font-size:11px}
+  #chatOpen{right:7px;bottom:126px;padding:7px 9px;font-size:11px}
+  #chatBox{right:7px;bottom:174px;width:min(290px,calc(100vw - 14px));height:260px}
+  #chatMessages{height:180px}
+  #mobile{bottom:8px;padding:0 9px;align-items:end}
+  .pad{width:96px;height:96px}
+  #stickBase{inset:7px}#stick{width:40px;height:40px;left:28px;top:28px}
+  #mobile>div:last-child{gap:7px!important}
+  #sprint,#jump{width:52px;height:52px;font-size:9px;box-shadow:0 3px 0 #24865d}
+  #jump{font-size:10px;box-shadow:0 3px 0 #bd8e18}
+  #message{top:74px;max-width:85vw;padding:7px 11px;font-size:12px}
+  #shopOverlay{padding:8px}#shopPanel{padding:12px;border-radius:13px}
+}
 @media (pointer:coarse){#mobile{display:flex}#help{display:none}}
 </style>
 </head>
