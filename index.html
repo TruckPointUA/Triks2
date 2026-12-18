@@ -86,6 +86,51 @@
   #shopOverlay{padding:8px}#shopPanel{padding:12px;border-radius:13px}
 }
 @media (pointer:coarse){#mobile{display:flex}#help{display:none}}
+
+/* v9 mobile layout fix: fixed non-overlapping HUD zones */
+@media (max-width:650px){
+  #hud{inset:5px 5px auto;display:flex;gap:4px;align-items:flex-start}
+  #hud>.panel{min-width:0;padding:5px 6px}
+  #hud>.panel:first-child{max-width:38vw}
+  #hud>.panel:first-child div:first-child{font-size:12px!important}
+  #hud>.panel:first-child div:last-child{font-size:8px!important}
+  #coins,#online{font-size:9px;padding:5px 6px;}
+  #progress{top:45px;font-size:9px;}
+  #levelTrack{width:94px;height:5px;margin:2px auto 0}
+  #stats{top:76px;left:6px;width:calc(50vw - 16px);max-width:112px;font-size:9px}
+  .statTrack{height:5px;margin:2px 0 4px}
+  #actionButtons{top:76px;right:6px;left:auto;width:auto;display:grid;grid-template-columns:repeat(5,30px);gap:3px}
+  #actionButtons button{width:30px;height:30px;min-width:30px;padding:0;font-size:0;border-radius:7px}
+  #homeButton:after,#timeButton:after,#shopOpenInline:after,#vehicleButton:after,#myHomeButton:after{font-size:15px}
+  /* Hide secondary text panels on small screens; their functions remain in the menus. */
+  #questPanel,#profileStatus{display:none!important}
+  #shopOpen,#chatOpen,#socialOpen{top:116px;bottom:auto;left:auto;right:auto;padding:6px 7px;font-size:10px;line-height:1;}
+  #shopOpen{left:6px;}
+  #chatOpen{left:83px;right:auto;}
+  #socialOpen{left:142px;right:auto;}
+  #attackButton{right:12px;bottom:74px;width:48px;height:48px;font-size:8px;}
+  #mobile{bottom:6px;padding:0 7px;align-items:end}
+  .pad{width:88px;height:88px}
+  #stickBase{inset:6px}#stick{width:38px;height:38px;left:25px;top:25px}
+  #mobile>div:last-child{gap:6px!important}
+  #sprint,#jump{width:48px;height:48px;font-size:8px}
+  #jump{font-size:9px}
+  #message{top:66px;max-width:80vw;padding:6px 9px;font-size:11px}
+  #chatBox{right:6px;bottom:66px;width:min(280px,calc(100vw - 12px));height:245px}
+  #chatMessages{height:165px}
+}
+@media (max-width:650px) and (max-height:560px){
+  #stats{top:68px;width:100px}
+  #actionButtons{top:68px;grid-template-columns:repeat(5,27px)}
+  #actionButtons button{width:27px;height:27px;min-width:27px}
+  #shopOpen,#chatOpen,#socialOpen{top:103px}
+  #attackButton{bottom:65px;width:42px;height:42px}
+  #mobile{bottom:3px}
+  .pad{width:72px;height:72px}
+  #stick{width:32px;height:32px;left:20px;top:20px}
+  #sprint,#jump{width:42px;height:42px}
+}
+
 </style>
 </head>
 <body>
