@@ -200,8 +200,10 @@ if(!window.THREE){document.body.innerHTML='<div style="padding:30px;color:white"
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,55,220);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
-scene.add(new THREE.HemisphereLight(0xffffff,0x637b55,2));
-const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-15,30,15);sun.castShadow=true;scene.add(sun);
+// Three.js r149: explicitly use sRGB output to preserve vivid scene colors.
+renderer.outputEncoding=THREE.sRGBEncoding;
+scene.add(new THREE.HemisphereLight(0xffffff,0x637b55,1.15));
+const sun=new THREE.DirectionalLight(0xffffff,1.25);sun.position.set(-15,30,15);sun.castShadow=true;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
 const grass=mat(0x62ad4d),road=mat(0x454b54),line=mat(0xffffff),wood=mat(0x9a6338),roof=mat(0xc94c3b),blue=mat(0x3185d5),skin=mat(0xffc58c),dark=mat(0x26384a),gold=mat(0xffd52a);
 function cube(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
@@ -492,7 +494,7 @@ function goMyHouse(){if(driving)toggleVehicle();player.position.set(43,0,51);vy=
 function toggleVehicle(){if(!driving){if(player.position.distanceTo(car.position)>4.5){showMessage('Підійди до автомобіля 🚗');return;}driving=true;car.position.copy(player.position);car.position.y=0;showMessage('Ти за кермом! F — вийти 🚗');}else{driving=false;player.position.x=car.position.x+2.4;player.position.z=car.position.z;player.position.y=0;showMessage('Ти вийшов з авто');}}
 
 function showMessage(text){showFloatingMessage(text);}
-function toggleDayNight(){dayMode=!dayMode;scene.background.set(dayMode?0x87ceeb:0x101a38);scene.fog.color.set(dayMode?0x87ceeb:0x101a38);sun.intensity=dayMode?2:.35;scene.children.find(o=>o.isHemisphereLight).intensity=dayMode?2:.55;document.getElementById('timeButton').textContent=dayMode?'🌙 Ніч':'☀️ День';}
+function toggleDayNight(){dayMode=!dayMode;scene.background.set(dayMode?0x87ceeb:0x101a38);scene.fog.color.set(dayMode?0x87ceeb:0x101a38);sun.intensity=dayMode?1.25:.3;scene.children.find(o=>o.isHemisphereLight).intensity=dayMode?1.15:.5;document.getElementById('timeButton').textContent=dayMode?'🌙 Ніч':'☀️ День';}
 document.getElementById('homeButton').addEventListener('click',goHome);
 document.getElementById('timeButton').addEventListener('click',toggleDayNight);
 document.getElementById('vehicleButton').addEventListener('click',toggleVehicle);
@@ -582,7 +584,7 @@ const floatingCanvas=document.createElement('canvas');
 floatingCanvas.width=768;floatingCanvas.height=160;
 const floatingCtx=floatingCanvas.getContext('2d');
 const floatingTexture=new THREE.CanvasTexture(floatingCanvas);
-floatingTexture.colorSpace=THREE.SRGBColorSpace;
+if(THREE.sRGBEncoding!==undefined) floatingTexture.encoding=THREE.sRGBEncoding;
 const floatingMaterial=new THREE.SpriteMaterial({map:floatingTexture,transparent:true,depthTest:false,depthWrite:false});
 const floatingMessage=new THREE.Sprite(floatingMaterial);
 floatingMessage.scale.set(5.2,1.08,1);
